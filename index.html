@@ -1,0 +1,611 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Alertes Prix F&L - Propositions Regles Metier</title>
+    <style>
+        :root {
+            --primary: #2D5A8A;
+            --primary-light: #3d7ab8;
+            --good: #10B981;
+            --neutral: #F59E0B;
+            --bad: #EF4444;
+            --bg: #F1F5F9;
+            --surface: #FFFFFF;
+            --text: #1E293B;
+            --text-muted: #64748B;
+            --border: #E2E8F0;
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Segoe UI', system-ui, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            line-height: 1.6;
+        }
+        .header {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-light) 100%);
+            color: white;
+            padding: 2rem;
+            text-align: center;
+        }
+        .header h1 { font-size: 1.8rem; margin-bottom: 0.5rem; }
+        .header p { opacity: 0.85; font-size: 0.95rem; }
+        .container { max-width: 1200px; margin: 0 auto; padding: 2rem; }
+
+        .nav {
+            background: var(--surface);
+            border-radius: 12px;
+            padding: 1rem 1.5rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+            display: flex;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+        }
+        .nav a {
+            color: var(--primary);
+            text-decoration: none;
+            padding: 0.4rem 0.8rem;
+            border-radius: 6px;
+            font-size: 0.85rem;
+            font-weight: 500;
+            transition: all 0.2s;
+        }
+        .nav a:hover { background: var(--bg); }
+
+        .section {
+            background: var(--surface);
+            border-radius: 12px;
+            padding: 2rem;
+            margin-bottom: 1.5rem;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+        }
+        .section h2 {
+            color: var(--primary);
+            font-size: 1.3rem;
+            margin-bottom: 1rem;
+            padding-bottom: 0.5rem;
+            border-bottom: 2px solid var(--bg);
+        }
+        .section h3 {
+            color: var(--text);
+            font-size: 1.05rem;
+            margin: 1.5rem 0 0.75rem;
+        }
+
+        .alert-card {
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 1.5rem;
+            margin: 1rem 0;
+            border-left: 4px solid var(--primary);
+        }
+        .alert-card.critical { border-left-color: var(--bad); }
+        .alert-card.warning { border-left-color: var(--neutral); }
+        .alert-card.info { border-left-color: var(--primary); }
+        .alert-card.good { border-left-color: var(--good); }
+
+        .alert-card h4 {
+            font-size: 1rem;
+            margin-bottom: 0.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        .badge {
+            font-size: 0.7rem;
+            padding: 0.15rem 0.5rem;
+            border-radius: 20px;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+        .badge-critical { background: #FEE2E2; color: var(--bad); }
+        .badge-warning { background: #FEF3C7; color: #D97706; }
+        .badge-info { background: #DBEAFE; color: var(--primary); }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 1rem 0;
+            font-size: 0.9rem;
+        }
+        th {
+            background: var(--bg);
+            color: var(--text);
+            font-weight: 600;
+            text-align: left;
+            padding: 0.6rem 0.8rem;
+            border-bottom: 2px solid var(--border);
+        }
+        td {
+            padding: 0.5rem 0.8rem;
+            border-bottom: 1px solid var(--border);
+        }
+        tr:hover td { background: #F8FAFC; }
+        .mono { font-family: 'Cascadia Code', 'Consolas', monospace; font-size: 0.85rem; }
+        .text-good { color: var(--good); font-weight: 600; }
+        .text-bad { color: var(--bad); font-weight: 600; }
+        .text-warn { color: var(--neutral); font-weight: 600; }
+        .text-muted { color: var(--text-muted); }
+
+        .stat-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+            margin: 1rem 0;
+        }
+        .stat-box {
+            background: var(--bg);
+            border-radius: 8px;
+            padding: 1rem;
+            text-align: center;
+        }
+        .stat-box .value {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--primary);
+        }
+        .stat-box .label {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            margin-top: 0.25rem;
+        }
+
+        .formula {
+            background: #1E293B;
+            color: #E2E8F0;
+            padding: 1rem 1.5rem;
+            border-radius: 8px;
+            font-family: 'Cascadia Code', monospace;
+            font-size: 0.85rem;
+            margin: 0.75rem 0;
+            overflow-x: auto;
+        }
+        .formula .comment { color: #64748B; }
+        .formula .keyword { color: #7DD3FC; }
+        .formula .value { color: #FCA5A5; }
+
+        .question-box {
+            background: #EFF6FF;
+            border: 1px solid #BFDBFE;
+            border-radius: 8px;
+            padding: 1rem 1.5rem;
+            margin: 1rem 0;
+        }
+        .question-box strong { color: var(--primary); }
+
+        .footer {
+            text-align: center;
+            padding: 2rem;
+            color: var(--text-muted);
+            font-size: 0.85rem;
+        }
+    </style>
+</head>
+<body>
+
+<div class="header">
+    <h1>Alertes Prix F&L - Regles Metier</h1>
+    <p>SCAFLF / Les Mousquetaires - Exploration des donnees & propositions d'alertes</p>
+    <p style="margin-top:0.5rem;opacity:0.7">Genere le 27/02/2026 - Maille : Jour x Base x Enseigne x Code_Produit</p>
+</div>
+
+<div class="container">
+
+<div class="nav">
+    <a href="#exploration">Exploration</a>
+    <a href="#alerte-1">Sortie Promo</a>
+    <a href="#alerte-2">Moderation Marge</a>
+    <a href="#alerte-3">Saison Produit</a>
+    <a href="#alerte-4">Placement Concurrent</a>
+    <a href="#alerte-5">Desequilibre Marges</a>
+    <a href="#alerte-6">POLCO / Prix Contraint</a>
+    <a href="#schema">Schema Table</a>
+    <a href="#questions">Questions Ouvertes</a>
+</div>
+
+<!-- ============================================================ -->
+<div class="section" id="exploration">
+    <h2>Exploration des Donnees</h2>
+    <p>Statistiques extraites des fichiers de sortie BIG_TABLE et des echantillons POLCO.</p>
+
+    <h3>Sources analysees</h3>
+    <table>
+        <tr><th>Source</th><th>Lignes</th><th>Periode</th><th>Description</th></tr>
+        <tr>
+            <td>CSV (6) - Detail Operations</td>
+            <td class="mono" id="csv6-rows">en cours...</td>
+            <td class="mono" id="csv6-dates">-</td>
+            <td>Grain Jour x Base x Enseigne x Produit x PDV, avec Type_Operation et Media</td>
+        </tr>
+        <tr>
+            <td>CSV (7) - Indices Concurrents</td>
+            <td class="mono" id="csv7-rows">en cours...</td>
+            <td class="mono" id="csv7-dates">-</td>
+            <td>Grain Jour x Base x Enseigne x Produit, avec prix LCL/ALDI/LIDL et indices</td>
+        </tr>
+        <tr>
+            <td>POLCO (14 fichiers)</td>
+            <td class="mono" id="polco-rows">en cours...</td>
+            <td class="mono">Dec 2024 - Fev 2026</td>
+            <td>Prix contraints nationaux ITM par CPS et zone</td>
+        </tr>
+        <tr>
+            <td>CSV (9) - Non-Suivi</td>
+            <td class="mono">14 565</td>
+            <td class="mono">Dec 2025 - Nov 2026</td>
+            <td>Previsions volumes non-suivi, 0% couverture prix</td>
+        </tr>
+    </table>
+
+    <div id="stats-placeholder">
+        <p class="text-muted"><em>Les statistiques detaillees seront injectees apres execution du script d'exploration...</em></p>
+    </div>
+</div>
+
+<!-- ============================================================ -->
+<div class="section" id="alerte-1">
+    <h2>Alerte 1 : Sortie de Promo</h2>
+    <p>Detecter quand un produit sort d'une operation promotionnelle pour anticiper l'impact sur le prix et la marge.</p>
+
+    <div class="alert-card critical">
+        <h4><span class="badge badge-critical">Critique</span> Retour au prix fond de rayon sans ajustement</h4>
+        <p>Un produit en promo (PROSPECTUS NATIONAUX, FFL) revient au prix normal. Si le prix de cession (PC) n'est pas ajuste, la marge adherent peut chuter brutalement.</p>
+        <div class="formula">
+            <span class="keyword">SI</span> Type_Operation(J-1) IN ('PROSPECTUS NATIONAUX', 'FFL', 'OP REGIONALE')<br>
+            <span class="keyword">ET</span> Type_Operation(J) = 'AUTRE' <span class="comment">-- ou absence d'operation</span><br>
+            <span class="keyword">ET</span> |PVC(J) - PVC(J-1)| / PVC(J-1) > <span class="value">0.05</span> <span class="comment">-- variation > 5%</span><br>
+            <span class="keyword">ALORS</span> ALERTE = 'SORTIE_PROMO'
+        </div>
+    </div>
+
+    <div class="alert-card warning">
+        <h4><span class="badge badge-warning">Attention</span> Transition entre types d'operation</h4>
+        <p>Changement de media (MEDIA -> HORS MEDIA) ou de type d'operation qui peut signaler une fin de periode promotionnelle.</p>
+        <div class="formula">
+            <span class="keyword">SI</span> Media(J-1) = 'MEDIA' <span class="keyword">ET</span> Media(J) = 'HORS MEDIA'<br>
+            <span class="keyword">ALORS</span> ALERTE = 'FIN_MEDIA'
+        </div>
+    </div>
+
+    <div class="question-box">
+        <strong>Question metier :</strong> Quel est le delai acceptable entre la sortie de promo et l'ajustement du prix ? 1 jour ? 1 semaine FFL ?
+        Faut-il comparer au prix moyen des 4 dernieres semaines hors promo plutot qu'au J-1 ?
+    </div>
+</div>
+
+<!-- ============================================================ -->
+<div class="section" id="alerte-2">
+    <h2>Alerte 2 : Moderation de Marge</h2>
+    <p>Detecter les marges excessives (surpricing) ou insuffisantes (sous-valorisation) au niveau produit.</p>
+
+    <div class="alert-card critical">
+        <h4><span class="badge badge-critical">Critique</span> Marge MLNI negative</h4>
+        <p>Le produit se vend a perte integrale (CA HT < Val_Achat). Necessite une action immediate.</p>
+        <div class="formula">
+            <span class="keyword">SI</span> MLNI_Taux < <span class="value">0</span><br>
+            <span class="keyword">ALORS</span> ALERTE = 'MLNI_NEGATIVE' <span class="comment">-- severite CRITIQUE</span>
+        </div>
+    </div>
+
+    <div class="alert-card critical">
+        <h4><span class="badge badge-critical">Critique</span> Marge MADH negative</h4>
+        <p>L'adherent (point de vente) perd de l'argent sur ce produit. Le prix de cession est trop eleve par rapport au PVC.</p>
+        <div class="formula">
+            <span class="keyword">SI</span> MADH_Taux < <span class="value">0</span><br>
+            <span class="keyword">ALORS</span> ALERTE = 'MADH_NEGATIVE' <span class="comment">-- severite CRITIQUE</span>
+        </div>
+    </div>
+
+    <div class="alert-card warning">
+        <h4><span class="badge badge-warning">Attention</span> Marge MLNI excessive</h4>
+        <p>Un produit avec une marge > 60% peut indiquer un surpricing qui nuit a la competitivite.</p>
+        <div class="formula">
+            <span class="keyword">SI</span> MLNI_Taux > <span class="value">60</span><br>
+            <span class="keyword">ALORS</span> ALERTE = 'MLNI_EXCESSIVE' <span class="comment">-- severite WARNING</span>
+        </div>
+    </div>
+
+    <div class="alert-card warning">
+        <h4><span class="badge badge-warning">Attention</span> Ecart a l'objectif annuel</h4>
+        <p>Le taux de marge s'eloigne significativement de l'objectif annuel fixe.</p>
+        <div class="formula">
+            <span class="comment">-- Objectifs annuels</span><br>
+            <span class="keyword">MLNI_OBJ_ITM</span> = <span class="value">34.75%</span>  |  <span class="keyword">MLNI_OBJ_NETTO</span> = <span class="value">29.25%</span><br>
+            <span class="keyword">MADH_OBJ_ITM</span> = <span class="value">26.83%</span>  |  <span class="keyword">MADH_OBJ_NETTO</span> = <span class="value">20.60%</span><br>
+            <span class="keyword">MFIL_OBJ_ITM</span> = <span class="value">11.67%</span>  |  <span class="keyword">MFIL_OBJ_NETTO</span> = <span class="value">11.66%</span><br>
+            <br>
+            <span class="keyword">SI</span> |MLNI_Taux - MLNI_OBJ| > <span class="value">10 pts</span><br>
+            <span class="keyword">ALORS</span> ALERTE = 'ECART_OBJECTIF_MLNI'
+        </div>
+    </div>
+
+    <div class="question-box">
+        <strong>Questions metier :</strong>
+        <ul style="margin-top:0.5rem;padding-left:1.5rem">
+            <li>A partir de quel seuil de MLNI considere-t-on un surpricing ? 60% ? 50% ?</li>
+            <li>L'ecart a l'objectif doit-il etre calcule au niveau produit ou agregat base x semaine ?</li>
+            <li>Faut-il differencier les seuils par filiere (Horticole vs F&L classique) ?</li>
+        </ul>
+    </div>
+</div>
+
+<!-- ============================================================ -->
+<div class="section" id="alerte-3">
+    <h2>Alerte 3 : Entree en Saison Produit / Famille</h2>
+    <p>Detecter l'entree ou la sortie de saison d'un produit/famille pour adapter la politique de prix.</p>
+
+    <div class="alert-card info">
+        <h4><span class="badge badge-info">Info</span> Apparition d'un produit</h4>
+        <p>Un CPS apparait dans les ventes alors qu'il etait absent les N dernieres semaines. Signal d'entree en saison.</p>
+        <div class="formula">
+            <span class="keyword">SI</span> Qte_Reelle(J) > 0<br>
+            <span class="keyword">ET</span> SUM(Qte_Reelle, J-7 a J-1) = 0 <span class="comment">-- absent la semaine precedente</span><br>
+            <span class="keyword">ET</span> SUM(Qte_Reelle, meme semaine N-1) > 0 <span class="comment">-- present l'an dernier</span><br>
+            <span class="keyword">ALORS</span> ALERTE = 'ENTREE_SAISON'
+        </div>
+    </div>
+
+    <div class="alert-card info">
+        <h4><span class="badge badge-info">Info</span> Disparition d'un produit</h4>
+        <p>Un CPS disparait des ventes apres une periode de presence reguliere.</p>
+        <div class="formula">
+            <span class="keyword">SI</span> Qte_Reelle(J) = 0 <span class="keyword">OU</span> ABSENT<br>
+            <span class="keyword">ET</span> AVG(Qte_Reelle, J-14 a J-1) > <span class="value">seuil_min</span><br>
+            <span class="keyword">ALORS</span> ALERTE = 'SORTIE_SAISON'
+        </div>
+    </div>
+
+    <div class="alert-card warning">
+        <h4><span class="badge badge-warning">Attention</span> Variation brutale de volume</h4>
+        <p>Le volume d'un produit explose ou chute brutalement, signal potentiel de changement de saison ou de probleme d'approvisionnement.</p>
+        <div class="formula">
+            <span class="keyword">SI</span> Qte_Reelle(J) / AVG(Qte_Reelle, J-7 a J-1) > <span class="value">3.0</span> <span class="comment">-- x3 vs semaine prec.</span><br>
+            <span class="keyword">OU</span> Qte_Reelle(J) / AVG(Qte_Reelle, J-7 a J-1) < <span class="value">0.3</span><br>
+            <span class="keyword">ALORS</span> ALERTE = 'VARIATION_VOLUME'
+        </div>
+    </div>
+
+    <div class="question-box">
+        <strong>Questions metier :</strong>
+        <ul style="margin-top:0.5rem;padding-left:1.5rem">
+            <li>La notion de "saison" est-elle deja definie par famille/produit dans un referentiel ?</li>
+            <li>Le seuil de variation volume (x3 / x0.3) est-il pertinent ? Faut-il ajuster par famille ?</li>
+            <li>Pour l'entree en saison, faut-il comparer a N-1 ou a la presence dans le catalogue ?</li>
+        </ul>
+    </div>
+</div>
+
+<!-- ============================================================ -->
+<div class="section" id="alerte-4">
+    <h2>Alerte 4 : Placement Prix Concurrent</h2>
+    <p>Detecter un decrochage de positionnement prix vs la concurrence (LCL, ALDI, LIDL).</p>
+
+    <div class="alert-card critical">
+        <h4><span class="badge badge-critical">Critique</span> Indice LCL > 110 (ITM trop cher)</h4>
+        <p>Le produit est au moins 10% plus cher qu'E.Leclerc. Risque d'image prix fort.</p>
+        <div class="formula">
+            <span class="keyword">SI</span> Enseigne = 'INTERMARCHE'<br>
+            <span class="keyword">ET</span> Indice_LCL_Hebdo > <span class="value">110</span><br>
+            <span class="keyword">ALORS</span> ALERTE = 'TROP_CHER_VS_LCL' <span class="comment">-- objectif ITM = 102</span>
+        </div>
+    </div>
+
+    <div class="alert-card warning">
+        <h4><span class="badge badge-warning">Attention</span> Degradation de l'indice semaine</h4>
+        <p>L'indice s'est degrade de plus de 5 points en une semaine.</p>
+        <div class="formula">
+            <span class="keyword">SI</span> Indice_LCL_Hebdo(S) - Indice_LCL_Hebdo(S-1) > <span class="value">5</span><br>
+            <span class="keyword">ALORS</span> ALERTE = 'DEGRADATION_INDICE_LCL'
+        </div>
+    </div>
+
+    <div class="alert-card good">
+        <h4><span class="badge badge-info">Info</span> Produit sans concurrent</h4>
+        <p>Aucun prix releve (LCL, ALDI, LIDL). Le produit est "aveugle" sur le positionnement concurrent.</p>
+        <div class="formula">
+            <span class="keyword">SI</span> Prix_Moyen_LCL IS NULL<br>
+            <span class="keyword">ET</span> Prix_Moyen_ALDI IS NULL<br>
+            <span class="keyword">ET</span> Prix_Moyen_LIDL IS NULL<br>
+            <span class="keyword">ALORS</span> ALERTE = 'SANS_CONCURRENT'
+        </div>
+    </div>
+
+    <div class="question-box">
+        <strong>Questions metier :</strong>
+        <ul style="margin-top:0.5rem;padding-left:1.5rem">
+            <li>Le seuil d'indice critique est-il 110 ou un autre niveau ? Differentie-t-on par famille ?</li>
+            <li>Pour Netto, l'objectif est parite vs LIDL (indice = 100). Quel seuil d'alerte ? 105 ?</li>
+            <li>Faut-il ponderer l'alerte par le CA du produit (alerter en priorite sur les gros CA) ?</li>
+        </ul>
+    </div>
+</div>
+
+<!-- ============================================================ -->
+<div class="section" id="alerte-5">
+    <h2>Alerte 5 : Desequilibre Filiere / Adherent / MLNI</h2>
+    <p>Detecter un desequilibre dans la repartition des marges entre la filiere (MFIL) et l'adherent (MADH).</p>
+
+    <div class="alert-card critical">
+        <h4><span class="badge badge-critical">Critique</span> MFIL negative (filiere a perte)</h4>
+        <p>La filiere vend a perte (prix de cession < prix d'achat). Le Coef_PA_PC < 1.</p>
+        <div class="formula">
+            <span class="keyword">SI</span> MFIL_Taux < <span class="value">0</span> <span class="comment">-- ou Coef_PA_PC < 1.0</span><br>
+            <span class="keyword">ALORS</span> ALERTE = 'FILIERE_A_PERTE'
+        </div>
+    </div>
+
+    <div class="alert-card warning">
+        <h4><span class="badge badge-warning">Attention</span> Desequilibre MFIL vs MADH</h4>
+        <p>La repartition de la marge est anormalement desequilibree entre filiere et adherent.</p>
+        <div class="formula">
+            <span class="comment">-- Rapport normal : MFIL_Val / MLNI_Val entre 0.25 et 0.55</span><br>
+            <span class="keyword">SI</span> MFIL_Val / MLNI_Val < <span class="value">0.15</span> <span class="comment">-- filiere sous-remuneree</span><br>
+            <span class="keyword">OU</span> MFIL_Val / MLNI_Val > <span class="value">0.65</span> <span class="comment">-- adherent sous-remunere</span><br>
+            <span class="keyword">ALORS</span> ALERTE = 'DESEQUILIBRE_MARGE'
+        </div>
+    </div>
+
+    <div class="alert-card warning">
+        <h4><span class="badge badge-warning">Attention</span> Coefficient de chaine aberrant</h4>
+        <p>Les coefficients de la chaine du prix sont en dehors des plages normales.</p>
+        <div class="formula">
+            <span class="comment">-- Plages normales attendues (a confirmer avec les donnees)</span><br>
+            <span class="keyword">SI</span> Coef_PA_PC < <span class="value">0.80</span> <span class="keyword">OU</span> Coef_PA_PC > <span class="value">2.00</span><br>
+            <span class="keyword">OU</span> Coef_PC_PVC < <span class="value">0.90</span> <span class="keyword">OU</span> Coef_PC_PVC > <span class="value">2.50</span><br>
+            <span class="keyword">ALORS</span> ALERTE = 'COEF_CHAINE_ABERRANT'
+        </div>
+    </div>
+
+    <div class="question-box">
+        <strong>Questions metier :</strong>
+        <ul style="margin-top:0.5rem;padding-left:1.5rem">
+            <li>Quel est le rapport MFIL/MLNI normal ? Les objectifs annuels donnent ~33% pour ITM et ~40% pour Netto.</li>
+            <li>Les coefficients de chaine ont-ils des bornes officielles ?</li>
+            <li>Faut-il alerter par bureau d'achat (les bureaux gerent les PA) ?</li>
+        </ul>
+    </div>
+</div>
+
+<!-- ============================================================ -->
+<div class="section" id="alerte-6">
+    <h2>Alerte 6 : POLCO / Prix Contraint National</h2>
+    <p>Detecter les ecarts entre le prix pratique et le prix contraint national defini par le POLCO.</p>
+
+    <div class="alert-card critical">
+        <h4><span class="badge badge-critical">Critique</span> Prix reel > Prix contraint</h4>
+        <p>Le point de vente vend au-dessus du prix fixe nationalement. Non-conformite.</p>
+        <div class="formula">
+            <span class="keyword">SI</span> CPS IN POLCO_Semaine<br>
+            <span class="keyword">ET</span> PVC_Moyen_Pondere > POLCO_Prix * <span class="value">1.02</span> <span class="comment">-- tolerance 2%</span><br>
+            <span class="keyword">ALORS</span> ALERTE = 'DEPASSEMENT_POLCO'
+        </div>
+    </div>
+
+    <div class="alert-card info">
+        <h4><span class="badge badge-info">Info</span> Entree/sortie du POLCO</h4>
+        <p>Un produit entre ou sort de la contrainte POLCO d'une semaine a l'autre.</p>
+        <div class="formula">
+            <span class="keyword">SI</span> CPS IN POLCO(S) <span class="keyword">ET</span> CPS NOT IN POLCO(S-1)<br>
+            <span class="keyword">ALORS</span> ALERTE = 'ENTREE_POLCO'<br>
+            <br>
+            <span class="keyword">SI</span> CPS NOT IN POLCO(S) <span class="keyword">ET</span> CPS IN POLCO(S-1)<br>
+            <span class="keyword">ALORS</span> ALERTE = 'SORTIE_POLCO'
+        </div>
+    </div>
+
+    <div class="alert-card warning">
+        <h4><span class="badge badge-warning">Attention</span> Changement de prix POLCO</h4>
+        <p>Le prix contraint a change d'une semaine a l'autre. L'adherent doit ajuster.</p>
+        <div class="formula">
+            <span class="keyword">SI</span> POLCO_Prix(S) != POLCO_Prix(S-1)<br>
+            <span class="keyword">ALORS</span> ALERTE = 'CHANGEMENT_POLCO'
+        </div>
+    </div>
+
+    <div class="question-box">
+        <strong>Questions metier :</strong>
+        <ul style="margin-top:0.5rem;padding-left:1.5rem">
+            <li>Le POLCO est-il un prix plafond (ne pas depasser) ou un prix cible exact ?</li>
+            <li>Quelle tolerance sur l'ecart prix reel vs POLCO ? 1% ? 2% ? 0 ?</li>
+            <li>Les zones du POLCO (01, 02, ...) correspondent-elles aux bases logistiques ?</li>
+        </ul>
+    </div>
+</div>
+
+<!-- ============================================================ -->
+<div class="section" id="schema">
+    <h2>Schema de la Table d'Alertes</h2>
+    <p>Structure proposee pour la table de sortie <span class="mono">alertes_prix_produit</span>.</p>
+
+    <table>
+        <tr><th>Colonne</th><th>Type</th><th>Description</th></tr>
+        <tr><td class="mono">Date</td><td>date</td><td>Jour de reference</td></tr>
+        <tr><td class="mono">Semaine_FFL</td><td>string</td><td>Semaine FFL (ex: S09-26)</td></tr>
+        <tr><td class="mono">CODBAS</td><td>string</td><td>Code base logistique</td></tr>
+        <tr><td class="mono">Enseigne</td><td>string</td><td>INTERMARCHE / NETTO</td></tr>
+        <tr><td class="mono">CODE_PRODUIT_STANDARD</td><td>string</td><td>Code produit (CPS)</td></tr>
+        <tr><td class="mono">LIBELLE_FAMILLE</td><td>string</td><td>Famille produit</td></tr>
+        <tr><td class="mono">CODE_FILIERE_ACHAT</td><td>int</td><td>Filiere (42=Horticole, 43-46=F&L)</td></tr>
+        <tr><td class="mono">Type_Alerte</td><td>string</td><td>Code alerte (SORTIE_PROMO, MLNI_NEGATIVE, ...)</td></tr>
+        <tr><td class="mono">Severite</td><td>string</td><td>CRITIQUE / WARNING / INFO</td></tr>
+        <tr><td class="mono">Categorie</td><td>string</td><td>PROMO / MARGE / SAISON / CONCURRENT / EQUILIBRE / POLCO</td></tr>
+        <tr><td class="mono">Valeur_Observee</td><td>float</td><td>Valeur qui a declenche l'alerte</td></tr>
+        <tr><td class="mono">Seuil</td><td>float</td><td>Seuil de declenchement</td></tr>
+        <tr><td class="mono">Valeur_Reference</td><td>float</td><td>Valeur de reference (J-1, S-1, objectif)</td></tr>
+        <tr><td class="mono">PVC_Moyen</td><td>float</td><td>Prix de vente consommateur</td></tr>
+        <tr><td class="mono">MLNI_Taux</td><td>float</td><td>Marge LNI au moment de l'alerte</td></tr>
+        <tr><td class="mono">MADH_Taux</td><td>float</td><td>Marge Adherent au moment de l'alerte</td></tr>
+        <tr><td class="mono">MFIL_Taux</td><td>float</td><td>Marge Filiere au moment de l'alerte</td></tr>
+        <tr><td class="mono">Indice_LCL_Hebdo</td><td>float</td><td>Indice prix vs LCL (si dispo)</td></tr>
+        <tr><td class="mono">CA_TTC</td><td>float</td><td>CA du produit ce jour</td></tr>
+        <tr><td class="mono">Description</td><td>string</td><td>Message humain decrivant l'alerte</td></tr>
+    </table>
+
+    <h3>Recapitulatif des alertes</h3>
+    <table>
+        <tr><th>Code</th><th>Categorie</th><th>Severite</th><th>Description courte</th></tr>
+        <tr><td class="mono">SORTIE_PROMO</td><td>PROMO</td><td class="text-bad">CRITIQUE</td><td>Produit sort de promo, variation PVC > 5%</td></tr>
+        <tr><td class="mono">FIN_MEDIA</td><td>PROMO</td><td class="text-warn">WARNING</td><td>Passage MEDIA -> HORS MEDIA</td></tr>
+        <tr><td class="mono">MLNI_NEGATIVE</td><td>MARGE</td><td class="text-bad">CRITIQUE</td><td>Marge LNI negative (vente a perte)</td></tr>
+        <tr><td class="mono">MADH_NEGATIVE</td><td>MARGE</td><td class="text-bad">CRITIQUE</td><td>Marge adherent negative</td></tr>
+        <tr><td class="mono">MLNI_EXCESSIVE</td><td>MARGE</td><td class="text-warn">WARNING</td><td>Marge LNI > 60% (surpricing)</td></tr>
+        <tr><td class="mono">ECART_OBJECTIF_MLNI</td><td>MARGE</td><td class="text-warn">WARNING</td><td>Ecart > 10pts vs objectif annuel</td></tr>
+        <tr><td class="mono">ENTREE_SAISON</td><td>SAISON</td><td class="text-muted">INFO</td><td>Produit reapparu apres absence</td></tr>
+        <tr><td class="mono">SORTIE_SAISON</td><td>SAISON</td><td class="text-muted">INFO</td><td>Produit disparu apres presence reguliere</td></tr>
+        <tr><td class="mono">VARIATION_VOLUME</td><td>SAISON</td><td class="text-warn">WARNING</td><td>Volume x3 ou /3 vs semaine prec.</td></tr>
+        <tr><td class="mono">TROP_CHER_VS_LCL</td><td>CONCURRENT</td><td class="text-bad">CRITIQUE</td><td>Indice LCL > 110</td></tr>
+        <tr><td class="mono">DEGRADATION_INDICE_LCL</td><td>CONCURRENT</td><td class="text-warn">WARNING</td><td>Indice LCL +5pts vs S-1</td></tr>
+        <tr><td class="mono">SANS_CONCURRENT</td><td>CONCURRENT</td><td class="text-muted">INFO</td><td>Aucun prix concurrent releve</td></tr>
+        <tr><td class="mono">FILIERE_A_PERTE</td><td>EQUILIBRE</td><td class="text-bad">CRITIQUE</td><td>MFIL negative</td></tr>
+        <tr><td class="mono">DESEQUILIBRE_MARGE</td><td>EQUILIBRE</td><td class="text-warn">WARNING</td><td>Ratio MFIL/MLNI hors [0.15, 0.65]</td></tr>
+        <tr><td class="mono">COEF_CHAINE_ABERRANT</td><td>EQUILIBRE</td><td class="text-warn">WARNING</td><td>Coef PA/PC ou PC/PVC hors bornes</td></tr>
+        <tr><td class="mono">DEPASSEMENT_POLCO</td><td>POLCO</td><td class="text-bad">CRITIQUE</td><td>Prix reel > prix contraint national</td></tr>
+        <tr><td class="mono">ENTREE_POLCO</td><td>POLCO</td><td class="text-muted">INFO</td><td>Produit entre dans le POLCO</td></tr>
+        <tr><td class="mono">SORTIE_POLCO</td><td>POLCO</td><td class="text-muted">INFO</td><td>Produit sort du POLCO</td></tr>
+        <tr><td class="mono">CHANGEMENT_POLCO</td><td>POLCO</td><td class="text-warn">WARNING</td><td>Prix POLCO modifie</td></tr>
+    </table>
+</div>
+
+<!-- ============================================================ -->
+<div class="section" id="questions">
+    <h2>Questions Ouvertes</h2>
+    <p>Points a trancher avant implementation pour affiner les regles.</p>
+
+    <div class="alert-card info">
+        <h4>Priorite des alertes</h4>
+        <p>Faut-il ponderer les alertes par le CA du produit ? Un produit a fort CA avec une marge negative est plus critique qu'un petit produit.</p>
+    </div>
+
+    <div class="alert-card info">
+        <h4>Granularite temporelle</h4>
+        <p>Les alertes doivent-elles etre generees au jour (chaque execution) ou a la semaine FFL ? La table source est au jour mais certaines alertes (saison, indice) ont plus de sens a la semaine.</p>
+    </div>
+
+    <div class="alert-card info">
+        <h4>Historique de reference</h4>
+        <p>Pour les comparaisons temporelles (sortie promo, variation volume), quelle fenetre ? J-1, S-1 (semaine precedente), moyenne glissante 4 semaines ?</p>
+    </div>
+
+    <div class="alert-card info">
+        <h4>Deduplication</h4>
+        <p>Un meme produit peut declencher plusieurs alertes (ex: MLNI_NEGATIVE + FILIERE_A_PERTE + TROP_CHER_VS_LCL). Faut-il les grouper ou les laisser separees ?</p>
+    </div>
+
+    <div class="alert-card info">
+        <h4>Perimetre Non-Suivi</h4>
+        <p>Le perimetre NON SUIVI (CSV 9) a 0% de couverture prix. Les alertes marge et concurrent ne s'appliquent pas. Faut-il des alertes specifiques pour ce perimetre (ex: alerte volume uniquement) ?</p>
+    </div>
+</div>
+
+</div>
+
+<div class="footer">
+    <p>SCAFLF - Alertes Prix F&L - Document de travail</p>
+    <p>Genere par Claude Code | 27/02/2026</p>
+</div>
+
+</body>
+</html>

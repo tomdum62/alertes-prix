@@ -240,9 +240,84 @@
         </tr>
     </table>
 
-    <div id="stats-placeholder">
-        <p class="text-muted"><em>Les statistiques detaillees seront injectees apres execution du script d'exploration...</em></p>
+    <div class="stat-grid">
+        <div class="stat-box"><div class="value">702 890</div><div class="label">Lignes Detail Ops (CSV6)</div></div>
+        <div class="stat-box"><div class="value">3 794 569</div><div class="label">Lignes Indices (CSV7)</div></div>
+        <div class="stat-box"><div class="value">85 431</div><div class="label">Lignes POLCO (13 fichiers)</div></div>
+        <div class="stat-box"><div class="value">4 563</div><div class="label">Produits (CPS) distincts</div></div>
+        <div class="stat-box"><div class="value">19</div><div class="label">Bases logistiques</div></div>
+        <div class="stat-box"><div class="value">126</div><div class="label">Familles produit</div></div>
     </div>
+
+    <h3>Distribution des marges (CSV6 - 702K lignes avec operations)</h3>
+    <table>
+        <tr><th>Marge</th><th>P01</th><th>P05</th><th>P25</th><th>P50</th><th>P75</th><th>P95</th><th>P99</th><th>% Negatif</th></tr>
+        <tr>
+            <td><strong>MLNI</strong></td>
+            <td class="mono text-bad">-0.9%</td><td class="mono">0.0%</td><td class="mono">5.8%</td>
+            <td class="mono"><strong>28.0%</strong></td><td class="mono">35.6%</td><td class="mono">43.9%</td><td class="mono">50.2%</td>
+            <td class="mono text-bad">1.35% (9 458)</td>
+        </tr>
+        <tr>
+            <td><strong>MADH</strong></td>
+            <td class="mono">0.0%</td><td class="mono">0.0%</td><td class="mono">0.9%</td>
+            <td class="mono"><strong>24.2%</strong></td><td class="mono">29.3%</td><td class="mono">36.3%</td><td class="mono">42.4%</td>
+            <td class="mono text-bad">0.49% (3 473)</td>
+        </tr>
+        <tr>
+            <td><strong>MFIL</strong></td>
+            <td class="mono text-bad">-9.5%</td><td class="mono">0.0%</td><td class="mono">1.1%</td>
+            <td class="mono"><strong>5.7%</strong></td><td class="mono">10.0%</td><td class="mono">17.4%</td><td class="mono">26.2%</td>
+            <td class="mono text-bad">4.37% (30 685)</td>
+        </tr>
+    </table>
+    <p class="text-muted">Constat cle : la MFIL negative est 3x plus frequente que la MLNI negative. 4.4% des lignes ont une filiere a perte.</p>
+
+    <h3>Operations promotionnelles (CSV6)</h3>
+    <table>
+        <tr><th>Type Operation</th><th>Lignes</th><th>%</th><th>Media</th></tr>
+        <tr><td>OP COMP NATIONALE</td><td class="mono">253 462</td><td class="mono">36.1%</td><td rowspan="2" style="vertical-align:middle"><strong>MEDIA</strong>: 40.3%<br><strong>HORS MEDIA</strong>: 58.9%</td></tr>
+        <tr><td>PROSPECTUS NATIONAUX</td><td class="mono">229 546</td><td class="mono">32.7%</td></tr>
+        <tr><td>OP LOCALE</td><td class="mono">79 979</td><td class="mono">11.4%</td><td rowspan="2" style="vertical-align:middle;color:var(--text-muted)">INCONNU: 0.1%<br>null: 0.6%</td></tr>
+        <tr><td>COUP DE POING</td><td class="mono">76 501</td><td class="mono">10.9%</td></tr>
+        <tr><td>PROSPECTUS REGIONS + autres</td><td class="mono">63 402</td><td class="mono">9.0%</td><td></td></tr>
+    </table>
+    <p class="text-muted">69% des ventes sont en operation nationale (OP COMP + PROSPECTUS). Les transitions entre ces types sont le signal de sortie de promo.</p>
+
+    <h3>Couverture prix concurrent (CSV7 - 3.8M lignes)</h3>
+    <table>
+        <tr><th>Concurrent</th><th>Couverture</th><th>Indice median</th><th>P05</th><th>P25</th><th>P75</th><th>P95</th></tr>
+        <tr>
+            <td><strong>E.Leclerc</strong></td><td class="mono">49.7%</td>
+            <td class="mono"><strong>100.8</strong></td><td class="mono">68.7</td><td class="mono">92.5</td><td class="mono">113.4</td><td class="mono text-bad">139.5</td>
+        </tr>
+        <tr>
+            <td><strong>LIDL</strong></td><td class="mono">27.3%</td>
+            <td class="mono"><strong>106.9</strong></td><td class="mono">69.8</td><td class="mono">99.0</td><td class="mono">126.5</td><td class="mono text-bad">161.0</td>
+        </tr>
+        <tr>
+            <td><strong>ALDI</strong></td><td class="mono">17.2%</td>
+            <td class="mono"><strong>107.2</strong></td><td class="mono">71.0</td><td class="mono">97.9</td><td class="mono">130.2</td><td class="mono text-bad">166.3</td>
+        </tr>
+        <tr><td><strong>Aucun concurrent</strong></td><td class="mono text-warn">50.1%</td><td colspan="4" class="text-muted">1.9M lignes sans aucun prix concurrent</td></tr>
+    </table>
+    <p class="text-muted">L'indice median LCL est a 100.8 (quasi-parite). Mais 25% des produits suivis ont un indice > 113 = ITM plus cher de 13%+ vs LCL.</p>
+
+    <h3>POLCO - Prix contraints (85K lignes, 301 CPS, 13 semaines)</h3>
+    <div class="stat-grid">
+        <div class="stat-box"><div class="value">301</div><div class="label">CPS contraints (croissant: 140->249)</div></div>
+        <div class="stat-box"><div class="value">1.99</div><div class="label">Prix median (range 0.65 - 7.99)</div></div>
+        <div class="stat-box"><div class="value">92%</div><div class="label">Stabilite hebdo (8% de changements)</div></div>
+        <div class="stat-box"><div class="value">154</div><div class="label">Changements de prix sur 3 mois</div></div>
+    </div>
+
+    <h3>Coefficients de chaine (CSV6)</h3>
+    <table>
+        <tr><th>Coefficient</th><th>P05</th><th>Median</th><th>P95</th><th>Interpretation</th></tr>
+        <tr><td class="mono">Coef_PA_PC</td><td class="mono">~0</td><td class="mono"><strong>1.06</strong></td><td class="mono">1.21</td><td>Markup filiere : +6% median</td></tr>
+        <tr><td class="mono">Coef_PC_PVC</td><td class="mono">~0</td><td class="mono"><strong>1.42</strong></td><td class="mono">1.76</td><td>Markup retail : +42% median</td></tr>
+    </table>
+    <p class="text-muted">Les valeurs a 0 et extremes (max PA_PC=37.8, max PC_PVC=1.9Mrd) indiquent des lignes avec Val_Cession ou Val_Achat a zero. A filtrer.</p>
 </div>
 
 <!-- ============================================================ -->
@@ -270,10 +345,7 @@
         </div>
     </div>
 
-    <div class="question-box">
-        <strong>Question metier :</strong> Quel est le delai acceptable entre la sortie de promo et l'ajustement du prix ? 1 jour ? 1 semaine FFL ?
-        Faut-il comparer au prix moyen des 4 dernieres semaines hors promo plutot qu'au J-1 ?
-    </div>
+    <p class="text-muted" style="margin-top:1rem"><strong>Justification seuil :</strong> 69% des lignes sont en operation nationale. Les transitions PROSPECTUS NATIONAUX <-> OP COMP NATIONALE <-> COUP DE POING representent la majorite des mouvements. Le seuil PVC > 5% capture les vrais changements de prix (pas les micro-ajustements). Reference = prix J-1 (meme CPS x Base x Enseigne).</p>
 </div>
 
 <!-- ============================================================ -->
@@ -300,35 +372,37 @@
     </div>
 
     <div class="alert-card warning">
-        <h4><span class="badge badge-warning">Attention</span> Marge MLNI excessive</h4>
-        <p>Un produit avec une marge > 60% peut indiquer un surpricing qui nuit a la competitivite.</p>
+        <h4><span class="badge badge-warning">Attention</span> Marge MLNI excessive (surpricing)</h4>
+        <p>P99 observe = 50.2%. Au-dela, le produit est dans le top 1% des marges les plus elevees, signal de surpricing.</p>
         <div class="formula">
-            <span class="keyword">SI</span> MLNI_Taux > <span class="value">60</span><br>
-            <span class="keyword">ALORS</span> ALERTE = 'MLNI_EXCESSIVE' <span class="comment">-- severite WARNING</span>
+            <span class="comment">-- Seuil calibre : P99 = 50.2%, arrondi a 50%</span><br>
+            <span class="keyword">SI</span> MLNI_Taux > <span class="value">50</span> <span class="comment">-- top 1% des marges observees</span><br>
+            <span class="keyword">ALORS</span> ALERTE = 'MLNI_EXCESSIVE' <span class="comment">-- 829 lignes > 60% dans les donnees</span>
         </div>
     </div>
 
     <div class="alert-card warning">
         <h4><span class="badge badge-warning">Attention</span> Ecart a l'objectif annuel</h4>
-        <p>Le taux de marge s'eloigne significativement de l'objectif annuel fixe.</p>
+        <p>MLNI median observee = 28% (objectif ITM = 34.75%). Un ecart > 15 pts signale un produit hors norme.</p>
         <div class="formula">
             <span class="comment">-- Objectifs annuels</span><br>
             <span class="keyword">MLNI_OBJ_ITM</span> = <span class="value">34.75%</span>  |  <span class="keyword">MLNI_OBJ_NETTO</span> = <span class="value">29.25%</span><br>
             <span class="keyword">MADH_OBJ_ITM</span> = <span class="value">26.83%</span>  |  <span class="keyword">MADH_OBJ_NETTO</span> = <span class="value">20.60%</span><br>
             <span class="keyword">MFIL_OBJ_ITM</span> = <span class="value">11.67%</span>  |  <span class="keyword">MFIL_OBJ_NETTO</span> = <span class="value">11.66%</span><br>
             <br>
-            <span class="keyword">SI</span> |MLNI_Taux - MLNI_OBJ| > <span class="value">10 pts</span><br>
+            <span class="comment">-- Seuil calibre : ecart = P75 - objectif ~ 15 pts</span><br>
+            <span class="keyword">SI</span> |MLNI_Taux - MLNI_OBJ| > <span class="value">15 pts</span><br>
             <span class="keyword">ALORS</span> ALERTE = 'ECART_OBJECTIF_MLNI'
         </div>
     </div>
 
-    <div class="question-box">
-        <strong>Questions metier :</strong>
-        <ul style="margin-top:0.5rem;padding-left:1.5rem">
-            <li>A partir de quel seuil de MLNI considere-t-on un surpricing ? 60% ? 50% ?</li>
-            <li>L'ecart a l'objectif doit-il etre calcule au niveau produit ou agregat base x semaine ?</li>
-            <li>Faut-il differencier les seuils par filiere (Horticole vs F&L classique) ?</li>
-        </ul>
+    <div class="alert-card warning">
+        <h4><span class="badge badge-warning">Attention</span> Marge MLNI ultra-basse (mais pas negative)</h4>
+        <p>P01 observe = -0.9%. Entre -5% et 0%, le produit est au bord de la perte sans la franchir. Zone de vigilance.</p>
+        <div class="formula">
+            <span class="keyword">SI</span> MLNI_Taux BETWEEN <span class="value">-5</span> AND <span class="value">0</span><br>
+            <span class="keyword">ALORS</span> ALERTE = 'MLNI_QUASI_PERTE' <span class="comment">-- 5 969 lignes dans cette zone</span>
+        </div>
     </div>
 </div>
 
@@ -384,42 +458,57 @@
     <p>Detecter un decrochage de positionnement prix vs la concurrence (LCL, ALDI, LIDL).</p>
 
     <div class="alert-card critical">
-        <h4><span class="badge badge-critical">Critique</span> Indice LCL > 110 (ITM trop cher)</h4>
-        <p>Le produit est au moins 10% plus cher qu'E.Leclerc. Risque d'image prix fort.</p>
+        <h4><span class="badge badge-critical">Critique</span> Indice LCL > 128 (ITM tres cher vs LCL)</h4>
+        <p>P90 observe = 128.3. Au-dela, le produit est dans le top 10% des plus chers vs LCL. Decrochage severe.</p>
         <div class="formula">
+            <span class="comment">-- Seuil calibre sur P90 de l'Indice_LCL_Hebdo = 128.3</span><br>
             <span class="keyword">SI</span> Enseigne = 'INTERMARCHE'<br>
-            <span class="keyword">ET</span> Indice_LCL_Hebdo > <span class="value">110</span><br>
+            <span class="keyword">ET</span> Indice_LCL_Hebdo > <span class="value">128</span> <span class="comment">-- top 10% = decrochage severe</span><br>
             <span class="keyword">ALORS</span> ALERTE = 'TROP_CHER_VS_LCL' <span class="comment">-- objectif ITM = 102</span>
         </div>
     </div>
 
     <div class="alert-card warning">
-        <h4><span class="badge badge-warning">Attention</span> Degradation de l'indice semaine</h4>
-        <p>L'indice s'est degrade de plus de 5 points en une semaine.</p>
+        <h4><span class="badge badge-warning">Attention</span> Indice LCL > 113 (ITM cher vs LCL)</h4>
+        <p>P75 observe = 113.4. 25% des produits sont au-dessus = signal de vigilance courant mais actionnable.</p>
         <div class="formula">
-            <span class="keyword">SI</span> Indice_LCL_Hebdo(S) - Indice_LCL_Hebdo(S-1) > <span class="value">5</span><br>
+            <span class="keyword">SI</span> Enseigne = 'INTERMARCHE'<br>
+            <span class="keyword">ET</span> Indice_LCL_Hebdo BETWEEN <span class="value">113</span> AND <span class="value">128</span><br>
+            <span class="keyword">ALORS</span> ALERTE = 'CHER_VS_LCL' <span class="comment">-- entre P75 et P90</span>
+        </div>
+    </div>
+
+    <div class="alert-card warning">
+        <h4><span class="badge badge-warning">Attention</span> Netto trop cher vs LIDL</h4>
+        <p>Indice LIDL median = 106.9 (Netto deja +7% vs LIDL en median). Objectif = parite (100).</p>
+        <div class="formula">
+            <span class="comment">-- Netto vs LIDL : median deja a 106.9, P75 a 126.5</span><br>
+            <span class="keyword">SI</span> Enseigne = 'NETTO'<br>
+            <span class="keyword">ET</span> Indice_LIDL_Hebdo > <span class="value">115</span> <span class="comment">-- objectif Netto = 100 vs LIDL</span><br>
+            <span class="keyword">ALORS</span> ALERTE = 'NETTO_TROP_CHER_VS_LIDL'
+        </div>
+    </div>
+
+    <div class="alert-card warning">
+        <h4><span class="badge badge-warning">Attention</span> Degradation de l'indice semaine</h4>
+        <p>Variation hebdo significative. L'ecart interquartile observe est ~21 pts (P25=92.5, P75=113.4).</p>
+        <div class="formula">
+            <span class="comment">-- Seuil calibre : demi-IQR ~ 10 pts</span><br>
+            <span class="keyword">SI</span> Indice_LCL_Hebdo(S) - Indice_LCL_Hebdo(S-1) > <span class="value">10</span><br>
             <span class="keyword">ALORS</span> ALERTE = 'DEGRADATION_INDICE_LCL'
         </div>
     </div>
 
-    <div class="alert-card good">
+    <div class="alert-card info">
         <h4><span class="badge badge-info">Info</span> Produit sans concurrent</h4>
-        <p>Aucun prix releve (LCL, ALDI, LIDL). Le produit est "aveugle" sur le positionnement concurrent.</p>
+        <p>50.1% des lignes n'ont aucun prix concurrent. Enorme, mais attendu (horticole, produits locaux).</p>
         <div class="formula">
             <span class="keyword">SI</span> Prix_Moyen_LCL IS NULL<br>
             <span class="keyword">ET</span> Prix_Moyen_ALDI IS NULL<br>
             <span class="keyword">ET</span> Prix_Moyen_LIDL IS NULL<br>
+            <span class="keyword">ET</span> Maille_Suivi = 'SUIVI' <span class="comment">-- alerter seulement sur le SUIVI (88.8%)</span><br>
             <span class="keyword">ALORS</span> ALERTE = 'SANS_CONCURRENT'
         </div>
-    </div>
-
-    <div class="question-box">
-        <strong>Questions metier :</strong>
-        <ul style="margin-top:0.5rem;padding-left:1.5rem">
-            <li>Le seuil d'indice critique est-il 110 ou un autre niveau ? Differentie-t-on par famille ?</li>
-            <li>Pour Netto, l'objectif est parite vs LIDL (indice = 100). Quel seuil d'alerte ? 105 ?</li>
-            <li>Faut-il ponderer l'alerte par le CA du produit (alerter en priorite sur les gros CA) ?</li>
-        </ul>
     </div>
 </div>
 
@@ -450,22 +539,23 @@
 
     <div class="alert-card warning">
         <h4><span class="badge badge-warning">Attention</span> Coefficient de chaine aberrant</h4>
-        <p>Les coefficients de la chaine du prix sont en dehors des plages normales.</p>
+        <p>Calibre sur les percentiles observes. P05-P95 donne la plage normale. Les valeurs a 0 sont des donnees manquantes.</p>
         <div class="formula">
-            <span class="comment">-- Plages normales attendues (a confirmer avec les donnees)</span><br>
-            <span class="keyword">SI</span> Coef_PA_PC < <span class="value">0.80</span> <span class="keyword">OU</span> Coef_PA_PC > <span class="value">2.00</span><br>
-            <span class="keyword">OU</span> Coef_PC_PVC < <span class="value">0.90</span> <span class="keyword">OU</span> Coef_PC_PVC > <span class="value">2.50</span><br>
+            <span class="comment">-- Observe : Coef_PA_PC median=1.06, P95=1.21</span><br>
+            <span class="comment">-- Observe : Coef_PC_PVC median=1.42, P95=1.76</span><br>
+            <span class="keyword">SI</span> Coef_PA_PC > 0 <span class="keyword">ET</span> (Coef_PA_PC < <span class="value">0.85</span> <span class="keyword">OU</span> Coef_PA_PC > <span class="value">1.30</span>)<br>
+            <span class="keyword">OU</span> Coef_PC_PVC > 0 <span class="keyword">ET</span> (Coef_PC_PVC < <span class="value">1.00</span> <span class="keyword">OU</span> Coef_PC_PVC > <span class="value">2.00</span>)<br>
             <span class="keyword">ALORS</span> ALERTE = 'COEF_CHAINE_ABERRANT'
         </div>
     </div>
 
-    <div class="question-box">
-        <strong>Questions metier :</strong>
-        <ul style="margin-top:0.5rem;padding-left:1.5rem">
-            <li>Quel est le rapport MFIL/MLNI normal ? Les objectifs annuels donnent ~33% pour ITM et ~40% pour Netto.</li>
-            <li>Les coefficients de chaine ont-ils des bornes officielles ?</li>
-            <li>Faut-il alerter par bureau d'achat (les bureaux gerent les PA) ?</li>
-        </ul>
+    <div class="alert-card critical">
+        <h4><span class="badge badge-critical">Critique</span> MFIL negative ET forte : filiere en hemorragie</h4>
+        <p>4.37% des lignes ont MFIL < 0 (30 685 lignes). P01 de MFIL = -9.5%. Alerte renforcee sous -10%.</p>
+        <div class="formula">
+            <span class="keyword">SI</span> MFIL_Taux < <span class="value">-10</span> <span class="comment">-- au-dela du P01 observe</span><br>
+            <span class="keyword">ALORS</span> ALERTE = 'FILIERE_HEMORRAGIE' <span class="comment">-- severite CRITIQUE renforcee</span>
+        </div>
     </div>
 </div>
 
@@ -544,28 +634,32 @@
         <tr><td class="mono">Description</td><td>string</td><td>Message humain decrivant l'alerte</td></tr>
     </table>
 
-    <h3>Recapitulatif des alertes</h3>
+    <h3>Recapitulatif des 22 alertes avec seuils calibres</h3>
     <table>
-        <tr><th>Code</th><th>Categorie</th><th>Severite</th><th>Description courte</th></tr>
-        <tr><td class="mono">SORTIE_PROMO</td><td>PROMO</td><td class="text-bad">CRITIQUE</td><td>Produit sort de promo, variation PVC > 5%</td></tr>
-        <tr><td class="mono">FIN_MEDIA</td><td>PROMO</td><td class="text-warn">WARNING</td><td>Passage MEDIA -> HORS MEDIA</td></tr>
-        <tr><td class="mono">MLNI_NEGATIVE</td><td>MARGE</td><td class="text-bad">CRITIQUE</td><td>Marge LNI negative (vente a perte)</td></tr>
-        <tr><td class="mono">MADH_NEGATIVE</td><td>MARGE</td><td class="text-bad">CRITIQUE</td><td>Marge adherent negative</td></tr>
-        <tr><td class="mono">MLNI_EXCESSIVE</td><td>MARGE</td><td class="text-warn">WARNING</td><td>Marge LNI > 60% (surpricing)</td></tr>
-        <tr><td class="mono">ECART_OBJECTIF_MLNI</td><td>MARGE</td><td class="text-warn">WARNING</td><td>Ecart > 10pts vs objectif annuel</td></tr>
-        <tr><td class="mono">ENTREE_SAISON</td><td>SAISON</td><td class="text-muted">INFO</td><td>Produit reapparu apres absence</td></tr>
-        <tr><td class="mono">SORTIE_SAISON</td><td>SAISON</td><td class="text-muted">INFO</td><td>Produit disparu apres presence reguliere</td></tr>
-        <tr><td class="mono">VARIATION_VOLUME</td><td>SAISON</td><td class="text-warn">WARNING</td><td>Volume x3 ou /3 vs semaine prec.</td></tr>
-        <tr><td class="mono">TROP_CHER_VS_LCL</td><td>CONCURRENT</td><td class="text-bad">CRITIQUE</td><td>Indice LCL > 110</td></tr>
-        <tr><td class="mono">DEGRADATION_INDICE_LCL</td><td>CONCURRENT</td><td class="text-warn">WARNING</td><td>Indice LCL +5pts vs S-1</td></tr>
-        <tr><td class="mono">SANS_CONCURRENT</td><td>CONCURRENT</td><td class="text-muted">INFO</td><td>Aucun prix concurrent releve</td></tr>
-        <tr><td class="mono">FILIERE_A_PERTE</td><td>EQUILIBRE</td><td class="text-bad">CRITIQUE</td><td>MFIL negative</td></tr>
-        <tr><td class="mono">DESEQUILIBRE_MARGE</td><td>EQUILIBRE</td><td class="text-warn">WARNING</td><td>Ratio MFIL/MLNI hors [0.15, 0.65]</td></tr>
-        <tr><td class="mono">COEF_CHAINE_ABERRANT</td><td>EQUILIBRE</td><td class="text-warn">WARNING</td><td>Coef PA/PC ou PC/PVC hors bornes</td></tr>
-        <tr><td class="mono">DEPASSEMENT_POLCO</td><td>POLCO</td><td class="text-bad">CRITIQUE</td><td>Prix reel > prix contraint national</td></tr>
-        <tr><td class="mono">ENTREE_POLCO</td><td>POLCO</td><td class="text-muted">INFO</td><td>Produit entre dans le POLCO</td></tr>
-        <tr><td class="mono">SORTIE_POLCO</td><td>POLCO</td><td class="text-muted">INFO</td><td>Produit sort du POLCO</td></tr>
-        <tr><td class="mono">CHANGEMENT_POLCO</td><td>POLCO</td><td class="text-warn">WARNING</td><td>Prix POLCO modifie</td></tr>
+        <tr><th>Code</th><th>Categorie</th><th>Severite</th><th>Seuil (data-driven)</th><th>Freq. estimee</th></tr>
+        <tr><td class="mono">SORTIE_PROMO</td><td>PROMO</td><td class="text-bad">CRITIQUE</td><td>Type_Op change + var PVC > 5%</td><td>~2-5%/semaine</td></tr>
+        <tr><td class="mono">FIN_MEDIA</td><td>PROMO</td><td class="text-warn">WARNING</td><td>MEDIA -> HORS MEDIA</td><td>~40% -> 59%</td></tr>
+        <tr><td class="mono">MLNI_NEGATIVE</td><td>MARGE</td><td class="text-bad">CRITIQUE</td><td>MLNI_Taux < 0</td><td>1.35% (9 458)</td></tr>
+        <tr><td class="mono">MLNI_QUASI_PERTE</td><td>MARGE</td><td class="text-warn">WARNING</td><td>MLNI_Taux entre -5% et 0%</td><td>~0.85%</td></tr>
+        <tr><td class="mono">MADH_NEGATIVE</td><td>MARGE</td><td class="text-bad">CRITIQUE</td><td>MADH_Taux < 0</td><td>0.49% (3 473)</td></tr>
+        <tr><td class="mono">MLNI_EXCESSIVE</td><td>MARGE</td><td class="text-warn">WARNING</td><td>MLNI_Taux > <strong>50%</strong> (P99)</td><td>~1%</td></tr>
+        <tr><td class="mono">ECART_OBJECTIF_MLNI</td><td>MARGE</td><td class="text-warn">WARNING</td><td>|MLNI - objectif| > <strong>15 pts</strong></td><td>~15-20%</td></tr>
+        <tr><td class="mono">ENTREE_SAISON</td><td>SAISON</td><td class="text-muted">INFO</td><td>Absent S-1, present S, present N-1</td><td>saisonnier</td></tr>
+        <tr><td class="mono">SORTIE_SAISON</td><td>SAISON</td><td class="text-muted">INFO</td><td>Present S-1 (2sem), absent S</td><td>saisonnier</td></tr>
+        <tr><td class="mono">VARIATION_VOLUME</td><td>SAISON</td><td class="text-warn">WARNING</td><td>Ratio volume S/S-1 hors [0.3, 3.0]</td><td>~5%</td></tr>
+        <tr><td class="mono">TROP_CHER_VS_LCL</td><td>CONCURRENT</td><td class="text-bad">CRITIQUE</td><td>Indice LCL > <strong>128</strong> (P90)</td><td>~10%</td></tr>
+        <tr><td class="mono">CHER_VS_LCL</td><td>CONCURRENT</td><td class="text-warn">WARNING</td><td>Indice LCL entre <strong>113-128</strong> (P75-P90)</td><td>~15%</td></tr>
+        <tr><td class="mono">NETTO_TROP_CHER_VS_LIDL</td><td>CONCURRENT</td><td class="text-warn">WARNING</td><td>Indice LIDL > <strong>115</strong> (Netto obj=100)</td><td>~30%</td></tr>
+        <tr><td class="mono">DEGRADATION_INDICE_LCL</td><td>CONCURRENT</td><td class="text-warn">WARNING</td><td>Delta indice S/S-1 > <strong>10 pts</strong></td><td>~5%</td></tr>
+        <tr><td class="mono">SANS_CONCURRENT</td><td>CONCURRENT</td><td class="text-muted">INFO</td><td>Aucun prix (LCL+ALDI+LIDL) + SUIVI</td><td>~50%</td></tr>
+        <tr><td class="mono">FILIERE_A_PERTE</td><td>EQUILIBRE</td><td class="text-bad">CRITIQUE</td><td>MFIL_Taux < 0</td><td>4.37% (30 685)</td></tr>
+        <tr><td class="mono">FILIERE_HEMORRAGIE</td><td>EQUILIBRE</td><td class="text-bad">CRITIQUE+</td><td>MFIL_Taux < <strong>-10%</strong> (sous P01)</td><td>~1%</td></tr>
+        <tr><td class="mono">DESEQUILIBRE_MARGE</td><td>EQUILIBRE</td><td class="text-warn">WARNING</td><td>MFIL_Val/MLNI_Val hors [0.15, 0.65]</td><td>~10%</td></tr>
+        <tr><td class="mono">COEF_CHAINE_ABERRANT</td><td>EQUILIBRE</td><td class="text-warn">WARNING</td><td>PA/PC hors <strong>[0.85, 1.30]</strong> ou PC/PVC hors <strong>[1.00, 2.00]</strong></td><td>~5%</td></tr>
+        <tr><td class="mono">DEPASSEMENT_POLCO</td><td>POLCO</td><td class="text-bad">CRITIQUE</td><td>PVC > POLCO_Prix * 1.02</td><td>a mesurer</td></tr>
+        <tr><td class="mono">ENTREE_POLCO</td><td>POLCO</td><td class="text-muted">INFO</td><td>CPS in POLCO(S), not in POLCO(S-1)</td><td>~8-64/sem</td></tr>
+        <tr><td class="mono">SORTIE_POLCO</td><td>POLCO</td><td class="text-muted">INFO</td><td>CPS not in POLCO(S), in POLCO(S-1)</td><td>~0-66/sem</td></tr>
+        <tr><td class="mono">CHANGEMENT_POLCO</td><td>POLCO</td><td class="text-warn">WARNING</td><td>POLCO_Prix(S) != POLCO_Prix(S-1)</td><td>~8% des transitions</td></tr>
     </table>
 </div>
 

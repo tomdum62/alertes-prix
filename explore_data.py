@@ -5,8 +5,13 @@ Travaille en chunks pour éviter les problèmes mémoire.
 import os
 os.environ["OPENBLAS_NUM_THREADS"] = "1"
 os.environ["OMP_NUM_THREADS"] = "1"
+os.environ["MKL_NUM_THREADS"] = "1"
+os.environ["NUMEXPR_NUM_THREADS"] = "1"
 
+import sys
+print("Starting...", flush=True)
 import pandas as pd
+print(f"pandas {pd.__version__} loaded", flush=True)
 import glob
 import json
 import warnings

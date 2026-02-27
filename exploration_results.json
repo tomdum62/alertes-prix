@@ -1,0 +1,86 @@
+{
+  "polco": {
+    "total": 85431,
+    "cps": 301,
+    "prix_min": 0.65,
+    "prix_med": 1.99,
+    "prix_max": 7.99,
+    "nb_changes": 154
+  },
+  "csv6": {
+    "rows": 702890,
+    "date_min": "2024-12-28",
+    "date_max": "2026-02-23",
+    "enseignes": [
+      "INTERMARCHE",
+      "NETTO"
+    ],
+    "nb_bases": 19,
+    "nb_prod": 4563,
+    "nb_fam": 126,
+    "type_op": {
+      "OP COMP NATIONALE": 253462,
+      "PROSPECTUS NATIONAUX": 229546,
+      "OP LOCALE": 79979,
+      "COUP DE POING": 76501,
+      "PROSPECTUS REGIONS": 21136,
+      "DRAMA/AD": 17905,
+      "RADIO INTERNE": 11813,
+      "null": 4524,
+      "MISE EN AVANT": 2588,
+      "PQR REGIONALE": 2022,
+      "OP PDV": 1311,
+      "FM": 1177,
+      "AUTRE": 636,
+      "KIT": 290
+    },
+    "media": {
+      "HORS MEDIA": 414131,
+      "MEDIA": 283599,
+      "null": 4524,
+      "INCONNU": 636
+    },
+    "mlni_p01": -0.8759191525945802,
+    "mlni_p05": 0.0,
+    "mlni_p50": 28.012534131716542,
+    "mlni_p95": 43.886729524033896,
+    "mlni_p99": 50.21848300280344,
+    "mlni_neg": 9458,
+    "mlni_neg_pct": 1.3455875030232327,
+    "mlni_hi60": 829,
+    "mlni_lo5": 3497,
+    "madh_p05": 0.0,
+    "madh_p50": 24.244090079841214,
+    "madh_p95": 36.25830195085355,
+    "madh_neg": 3473,
+    "madh_neg_pct": 0.4941029179530225,
+    "mfil_p05": 0.0,
+    "mfil_p50": 5.650800200846833,
+    "mfil_p95": 17.374999562278397,
+    "mfil_neg": 30685,
+    "mfil_neg_pct": 4.365547952026633,
+    "coef_pa_pc_p05": 0.0,
+    "coef_pa_pc_p50": 1.0597384319413488,
+    "coef_pa_pc_p95": 1.2095238462867668,
+    "coef_pc_pvc_p05": 0.0,
+    "coef_pc_pvc_p50": 1.4238095930103845,
+    "coef_pc_pvc_p95": 1.7588234856879434
+  },
+  "csv7": {
+    "rows": 3794569,
+    "pct_lcl": 49.7126814665908,
+    "pct_aldi": 17.217660292908104,
+    "pct_lidl": 27.254531410550182,
+    "pct_none": 50.14219006163809,
+    "maille": {
+      "SUIVI": 3367807,
+      "NON SUIVI": 426762
+    },
+    "idx_lcl_p05": 68.65411290231273,
+    "idx_lcl_p50": 100.77519290234972,
+    "idx_lcl_p95": 139.49326295665162,
+    "ecart_pvc_lcl_p05": -32.12851175821451,
+    "ecart_pvc_lcl_p50": 0.7534946897443273,
+    "ecart_pvc_lcl_p95": 40.2877732146558
+  }
+}
